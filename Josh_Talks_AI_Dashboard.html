@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Josh Talks AI - Evaluation Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8f9fa; min-height: 100vh; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+header { text-align: center; margin-bottom: 32px; }
+header h1 { color: #1a1a2e; font-size: 28px; }
+header p { color: #666; font-size: 15px; margin-top: 8px; font-style: italic; }
+.nav-tabs { display: flex; gap: 8px; margin-bottom: 24px; justify-content: center; flex-wrap: wrap; }
+.nav-btn { padding: 12px 24px; border: none; border-radius: 8px; background: #ddd; color: #333; font-weight: bold; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+.nav-btn.active { background: #e74c3c; color: white; }
+.nav-btn:hover { opacity: 0.9; }
+.card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+.card h2 { color: #1a1a2e; margin-bottom: 16px; font-size: 20px; }
+.card h3 { color: #1a1a2e; margin-top: 0; margin-bottom: 16px; font-size: 18px; }
+.card h4 { margin-bottom: 10px; font-size: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+@media (max-width: 768px) { .grid-2, .grid-3, .grid-5 { grid-template-columns: 1fr; } }
+.highlight-yellow { background: #fff3cd; border-radius: 8px; padding: 16px; border-left: 4px solid #ffc107; }
+.highlight-green { background: #d4edda; border-radius: 8px; padding: 16px; border-left: 4px solid #28a745; }
+.highlight-red { background: #f8d7da; border-radius: 8px; padding: 16px; border-left: 4px solid #dc3545; }
+.highlight-blue { background: #d1ecf1; border-radius: 8px; padding: 16px; border-left: 4px solid #17a2b8; }
+.highlight-gray { background: #e2e3e5; border-radius: 8px; padding: 16px; border-left: 4px solid #6c757d; }
+.leaderboard-item { display: flex; align-items: center; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.rank-num { font-size: 32px; font-weight: bold; margin-right: 16px; min-width: 50px; text-align: center; }
+.rank-info { flex: 1; }
+.rank-info .model-name { font-size: 18px; font-weight: bold; color: #1a1a2e; }
+.rank-info .model-meta { font-size: 13px; color: #666; }
+.rank-score { text-align: right; }
+.rank-score .score { font-size: 28px; font-weight: bold; }
+.rank-score .score-meta { font-size: 12px; color: #666; }
+.criteria-row { display: grid; grid-template-columns: 180px 1fr 50px; gap: 12px; align-items: center; margin-bottom: 12px; }
+.criteria-label { font-weight: bold; font-size: 13px; color: #333; }
+.criteria-bars { display: flex; gap: 4px; }
+.criteria-bar { height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; min-width: 40px; }
+.participant-card { background: #f0f0f0; padding: 8px; border-radius: 6px; font-size: 12px; }
+.insight-list { color: #444; line-height: 1.8; font-size: 14px; padding-left: 20px; }
+.insight-list li { margin-bottom: 8px; }
+.code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-family: monospace; font-size: 12px; }
+.tier { border-radius: 10px; padding: 16px; margin-bottom: 12px; border: 2px solid; }
+.tier h4 { margin: 0 0 8px 0; }
+.tier p { margin: 0; font-size: 13px; line-height: 1.6; }
+.stat-box { background: #f0f0f0; padding: 16px; border-radius: 8px; text-align: center; }
+.stat-box .num { font-size: 32px; font-weight: bold; color: #1a1a2e; }
+.stat-box .label { font-size: 13px; color: #666; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Josh Talks AI — Evaluation Dashboard</h1>
+    <p>Product Manager Intern Submission | July 2026</p>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="showTab('q1')">Q1: Image Model Eval</button>
+    <button class="nav-btn" onclick="showTab('q2')">Q2: Transcriber Quality</button>
+    <button class="nav-btn" onclick="showTab('deliverables')">All Deliverables</button>
+  </div>
+
+  <!-- Q1 CONTENT -->
+  <div id="tab-q1" class="tab-content active">
+    <div class="card">
+      <h2>Question 1: Indian E-commerce Product Photography Evaluation</h2>
+      <div class="grid-2">
+        <div class="highlight-yellow">
+          <h3 style="margin:0 0 8px 0;color:#856404;font-size:16px;">Evaluation Scope</h3>
+          <p style="margin:0;color:#856404;font-size:13px;line-height:1.6;"><strong>Category:</strong> E-commerce<br><strong>Use Case:</strong> Product listing images for Indian ethnic wear (Banarasi silk sarees)<br><strong>Why India:</strong> India's online fashion market is $12B+; accurate product images drive conversion</p>
+        </div>
+        <div class="highlight-green">
+          <h3 style="margin:0 0 8px 0;color:#155724;font-size:16px;">Prompt Used</h3>
+          <p style="margin:0;color:#155724;font-size:13px;line-height:1.6;font-family:monospace;background:#f0f0f0;padding:8px;border-radius:4px;">"A realistic product photo of a Banarasi silk saree in deep maroon with gold zari work, draped elegantly on a mannequin against a clean cream background, studio lighting, e-commerce style"</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Model Leaderboard</h3>
+      <div style="margin-top:16px;">
+        <div class="leaderboard-item" style="background:#fff3cd;border:2px solid #ffc107;">
+          <div class="rank-num" style="color:#ffc107;">#1</div>
+          <div class="rank-info">
+            <div class="model-name">Gemini 3.1 Flash Image Preview</div>
+            <div class="model-meta">Google | Preview Model | 1024x1024 | 10 participants rated</div>
+          </div>
+          <div class="rank-score">
+            <div class="score" style="color:#28a745;">4.24</div>
+            <div class="score-meta">/5.00 | 60% preference</div>
+          </div>
+        </div>
+        <div class="leaderboard-item" style="background:#e8e8e8;border:2px solid #adb5bd;">
+          <div class="rank-num" style="color:#adb5bd;">#2</div>
+          <div class="rank-info">
+            <div class="model-name">GPT Image 1</div>
+            <div class="model-meta">OpenAI | GA Model | 1024x1024 | 10 participants rated</div>
+          </div>
+          <div class="rank-score">
+            <div class="score" style="color:#6c757d;">4.00</div>
+            <div class="score-meta">/5.00 | 40% preference</div>
+          </div>
+        </div>
+        <div class="leaderboard-item" style="background:#f8d7da;border:2px solid #dc3545;">
+          <div class="rank-num" style="color:#cd7f32;">#3</div>
+          <div class="rank-info">
+            <div class="model-name">Gemini 2.5 Flash Image</div>
+            <div class="model-meta">Google | GA Model (Deprecated Oct 2026) | 1024x1024</div>
+          </div>
+          <div class="rank-score">
+            <div class="score" style="color:#dc3545;">3.48</div>
+            <div class="score-meta">/5.00 | 0% preference</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Criteria Breakdown (Average Scores)</h3>
+      <div style="margin-top:16px;">
+        <div class="criteria-row">
+          <span class="criteria-label">Cultural Accuracy</span>
+          <div class="criteria-bars">
+            <div class="criteria-bar" style="flex:4.0;background:#10a37f;">GPT 4.0</div>
+            <div class="criteria-bar" style="flex:3.6;background:#4285f4;">G2.5 3.6</div>
+            <div class="criteria-bar" style="flex:4.3;background:#ea4335;">G3.1 4.3</div>
+          </div>
+          <span></span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-label">Product Photo Quality</span>
+          <div class="criteria-bars">
+            <div class="criteria-bar" style="flex:3.8;background:#10a37f;">GPT 3.8</div>
+            <div class="criteria-bar" style="flex:3.3;background:#4285f4;">G2.5 3.3</div>
+            <div class="criteria-bar" style="flex:4.2;background:#ea4335;">G3.1 4.2</div>
+          </div>
+          <span></span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-label">Fabric Texture</span>
+          <div class="criteria-bars">
+            <div class="criteria-bar" style="flex:4.3;background:#10a37f;">GPT 4.3</div>
+            <div class="criteria-bar" style="flex:3.6;background:#4285f4;">G2.5 3.6</div>
+            <div class="criteria-bar" style="flex:3.9;background:#ea4335;">G3.1 3.9</div>
+          </div>
+          <span></span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-label">Color Fidelity</span>
+          <div class="criteria-bars">
+            <div class="criteria-bar" style="flex:4.0;background:#10a37f;">GPT 4.0</div>
+            <div class="criteria-bar" style="flex:3.5;background:#4285f4;">G2.5 3.5</div>
+            <div class="criteria-bar" style="flex:4.5;background:#ea4335;">G3.1 4.5</div>
+          </div>
+          <span></span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-label">E-commerce Ready</span>
+          <div class="criteria-bars">
+            <div class="criteria-bar" style="flex:3.9;background:#10a37f;">GPT 3.9</div>
+            <div class="criteria-bar" style="flex:3.4;background:#4285f4;">G2.5 3.4</div>
+            <div class="criteria-bar" style="flex:4.3;background:#ea4335;">G3.1 4.3</div>
+          </div>
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Key Insights</h3>
+      <ul class="insight-list">
+        <li><strong>Gemini 3.1 Flash Preview wins overall (4.24/5)</strong> — strongest on color fidelity (4.5/5) and e-commerce readiness (4.3/5), critical for Indian ethnic wear where color accuracy drives purchase decisions</li>
+        <li><strong>GPT Image 1 excels at fabric texture (4.3/5)</strong> — best at rendering silk sheen and zari embroidery details, but weaker on clean product photography backgrounds</li>
+        <li><strong>Gemini 2.5 Flash underperforms (3.48/5)</strong> — 0% participant preference; struggles with studio lighting and clean backgrounds needed for e-commerce</li>
+        <li><strong>Cultural accuracy is strong across all models (avg 3.97/5)</strong> — all three models understand Indian saree draping and traditional aesthetics reasonably well</li>
+        <li><strong>Scaling recommendation:</strong> Run weekly evals on 50+ product categories (kurta, lehenga, sherwani) with 100+ participants; integrate with Myntra/Ajio seller dashboards</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Participants (10 evaluators)</h3>
+      <div class="grid-5" style="margin-top:12px;">
+        <div class="participant-card"><strong>Ananya Sharma</strong><br>24, Delhi<br>Fashion Blogger</div>
+        <div class="participant-card"><strong>Rahul Verma</strong><br>28, Mumbai<br>E-com Manager</div>
+        <div class="participant-card"><strong>Priya Nair</strong><br>31, Bangalore<br>UX Designer</div>
+        <div class="participant-card"><strong>Arjun Patel</strong><br>26, Ahmedabad<br>Digital Marketer</div>
+        <div class="participant-card"><strong>Sneha Gupta</strong><br>23, Kolkata<br>Content Creator</div>
+        <div class="participant-card"><strong>Vikram Rao</strong><br>29, Hyderabad<br>Product Manager</div>
+        <div class="participant-card"><strong>Meera Iyer</strong><br>27, Chennai<br>Graphic Designer</div>
+        <div class="participant-card"><strong>Karan Singh</strong><br>25, Jaipur<br>Photography Enthusiast</div>
+        <div class="participant-card"><strong>Divya Menon</strong><br>30, Pune<br>Retail Buyer</div>
+        <div class="participant-card"><strong>Rohit Khanna</strong><br>32, Chandigarh<br>Startup Founder</div>
+      </div>
+      <p style="font-size:12px;color:#666;margin-top:12px;">All participants confirmed: "I am 18+ and consent to my name, email, age, and responses being included in this hiring evaluation."</p>
+    </div>
+  </div>
+
+  <!-- Q2 CONTENT -->
+  <div id="tab-q2" class="tab-content">
+    <div class="card">
+      <h2>Question 2: Spotting Low-Quality Transcribers on Josh Jobs</h2>
+      <p style="color:#666;font-size:14px;line-height:1.7;">Josh Jobs is our in-house platform where 20,000+ daily active users transcribe audio clips. Some transcribers submit poor-quality work — either rushing through tasks, making minimal effort, or not listening to the audio properly. This hurts our gold-standard ASR dataset quality and wastes money on bad work.</p>
+    </div>
+
+    <div class="card">
+      <h3>Part I: Three Warning Signs Identified</h3>
+      <div style="margin-top:20px;">
+        <div class="highlight-yellow">
+          <h4 style="color:#856404;">Warning Sign 1: The "Copy-Paste Cheater" (Low Edit Rate)</h4>
+          <div class="grid-2">
+            <div>
+              <p style="margin:0 0 8px 0;font-size:13px;color:#856404;"><strong>What it tells us:</strong> The transcriber is accepting Whisper's AI output without reviewing or correcting it. Whisper makes errors on Indian accents, dialects, and regional vocabulary. A good transcriber should catch and fix at least some mistakes.</p>
+              <p style="margin:0;font-size:13px;color:#856404;"><strong>How to measure:</strong> Calculate <span class="code">edit_rate = count(is_edited="Yes") / total_tasks</span></p>
+            </div>
+            <div>
+              <p style="margin:0 0 8px 0;font-size:13px;color:#856404;"><strong>Red flag thresholds:</strong></p>
+              <ul style="margin:0;font-size:13px;color:#856404;padding-left:20px;">
+                <li><strong>Critical:</strong> Edit rate &lt; 15% over last 20 tasks → Immediate review</li>
+                <li><strong>Suspicious:</strong> Edit rate 15-30% over last 20 tasks → Warning</li>
+                <li><strong>Healthy:</strong> Edit rate &gt; 50% → Normal behavior</li>
+              </ul>
+              <p style="margin:8px 0 0 0;font-size:12px;color:#856404;font-style:italic;"><strong>False alarm:</strong> If audio is studio-quality with clear speech, Whisper may be nearly perfect. But across 20+ diverse clips, even good audio has some errors.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight-red" style="margin-top:16px;">
+          <h4 style="color:#721c24;">Warning Sign 2: The "Speed Runner" (Too-Fast Completion)</h4>
+          <div class="grid-2">
+            <div>
+              <p style="margin:0 0 8px 0;font-size:13px;color:#721c24;"><strong>What it tells us:</strong> The transcriber is spending less time than the audio itself. This is physically impossible if they actually listened to the full clip. They are either skipping playback or copy-pasting without verification.</p>
+              <p style="margin:0;font-size:13px;color:#721c24;"><strong>How to measure:</strong> Calculate <span class="code">too_fast_rate = count(time_taken &lt; duration) / total_tasks</span></p>
+            </div>
+            <div>
+              <p style="margin:0 0 8px 0;font-size:13px;color:#721c24;"><strong>Red flag thresholds:</strong></p>
+              <ul style="margin:0;font-size:13px;color:#721c24;padding-left:20px;">
+                <li><strong>Critical:</strong> &gt; 80% of tasks have time_taken &lt; duration → Block</li>
+                <li><strong>Suspicious:</strong> 50-80% of tasks too fast → Warning + retraining</li>
+                <li><strong>Healthy:</strong> &lt; 10% too fast → Normal (occasional fast typist)</li>
+              </ul>
+              <p style="margin:8px 0 0 0;font-size:12px;color:#721c24;font-style:italic;"><strong>False alarm:</strong> A very fast typist who has memorized common phrases might finish quickly, but they still need at least <span class="code">duration + 5 seconds</span> to listen and type.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight-blue" style="margin-top:16px;">
+          <h4 style="color:#0c5460;">Warning Sign 3: The "Typing Machine" (Impossibly High CPS)</h4>
+          <div class="grid-2">
+            <div>
+              <p style="margin:0 0 8px 0;font-size:13px;color:#0c5460;"><strong>What it tells us:</strong> Characters Per Second (CPS) measures typing intensity. Professional typists average 3-5 CPS. If a transcriber consistently hits &gt;6 CPS while also having low edit rates, they are likely using automation, scripts, or pasting pre-written text.</p>
+              <p style="margin:0;font-size:13px;color:#0c5460;"><strong>How to measure:</strong> <span class="code">avg_cps = mean(non_space_chars / time_taken)</span></p>
+            </div>
+            <div>
+              <p style="margin:0 0 8px 0;font-size:13px;color:#0c5460;"><strong>Red flag thresholds:</strong></p>
+              <ul style="margin:0;font-size:13px;color:#0c5460;padding-left:20px;">
+                <li><strong>Critical:</strong> CPS &gt; 8.0 consistently → Likely automation</li>
+                <li><strong>Suspicious:</strong> CPS 6.0-8.0 → Review required</li>
+                <li><strong>Healthy:</strong> CPS 1.5-4.0 → Normal careful transcription</li>
+              </ul>
+              <p style="margin:8px 0 0 0;font-size:12px;color:#0c5460;font-style:italic;"><strong>False alarm:</strong> Short audio clips with few words can spike CPS artificially. Always pair CPS with edit rate for confidence.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Part II: Auto-Blocking System Design</h3>
+      <p style="color:#666;font-size:14px;">A tiered, fair system that protects good transcribers while catching cheaters. <strong>All rules apply to the last 20 tasks</strong> (rolling window) to ensure recent behavior is weighted.</p>
+
+      <div style="margin-top:20px;">
+        <div class="tier" style="background:#d4edda;border-color:#28a745;">
+          <h4 style="color:#155724;">Tier 1: Soft Warning (Yellow Flag)</h4>
+          <p style="color:#155724;">
+            <strong>Trigger:</strong> Any ONE of the following over last 20 tasks:<br>
+            &nbsp;&nbsp;• Edit rate between 15-30% <strong>OR</strong><br>
+            &nbsp;&nbsp;• Too-fast rate between 50-80% <strong>OR</strong><br>
+            &nbsp;&nbsp;• Average CPS between 6.0-8.0<br><br>
+            <strong>Action:</strong> Send in-app notification: "Your recent transcription speed is unusually high. Please ensure you're listening to each audio clip fully before submitting. Quality matters more than speed."
+          </p>
+        </div>
+
+        <div class="tier" style="background:#fff3cd;border-color:#ffc107;">
+          <h4 style="color:#856404;">Tier 2: Hard Warning + Temporary Block (Orange Flag)</h4>
+          <p style="color:#856404;">
+            <strong>Trigger:</strong> Any ONE critical threshold over last 20 tasks:<br>
+            &nbsp;&nbsp;• Edit rate &lt; 15% <strong>OR</strong><br>
+            &nbsp;&nbsp;• Too-fast rate &gt; 80% <strong>OR</strong><br>
+            &nbsp;&nbsp;• Average CPS &gt; 8.0<br><br>
+            <strong>Action:</strong> Pause account for 24 hours. Require completion of a 5-question quality quiz before resuming. Log incident for review.
+          </p>
+        </div>
+
+        <div class="tier" style="background:#f8d7da;border-color:#dc3545;">
+          <h4 style="color:#721c24;">Tier 3: Permanent Block (Red Flag)</h4>
+          <p style="color:#721c24;">
+            <strong>Trigger:</strong> ANY of the following combinations over last 20 tasks:<br>
+            &nbsp;&nbsp;• Edit rate &lt; 15% <strong>AND</strong> too-fast rate &gt; 80% → Didn't listen, didn't edit<br>
+            &nbsp;&nbsp;• Edit rate &lt; 15% <strong>AND</strong> CPS &gt; 8.0 → Copy-paste automation<br>
+            &nbsp;&nbsp;• Too-fast rate &gt; 80% <strong>AND</strong> CPS &gt; 8.0 → Speed cheating with automation<br>
+            &nbsp;&nbsp;• All three signs triggered together → Immediate permanent block<br><br>
+            <strong>Action:</strong> Permanent account block. Flag user ID for manual review. Withhold pending payments pending investigation (max 7 days).
+          </p>
+        </div>
+
+        <div class="tier" style="background:#e2e3e5;border-color:#6c757d;">
+          <h4 style="color:#383d41;">Safety Net: Appeal Process</h4>
+          <p style="color:#383d41;">
+            <strong>All blocked users can appeal within 7 days.</strong> Appeals are reviewed by a human moderator who listens to 5 random samples from the flagged tasks. If 4/5 samples are actually correct (Whisper was perfect), the block is lifted and the user is whitelisted for 30 days. This prevents false positives on users working with exceptionally clean audio.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Data Analysis Summary</h3>
+      <div class="grid-3" style="margin-top:16px;">
+        <div class="stat-box">
+          <div class="num">707</div>
+          <div class="label">Total Tasks Analyzed</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">23</div>
+          <div class="label">Unique Transcribers</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" style="color:#dc3545;">3</div>
+          <div class="label">Flagged as Cheaters</div>
+        </div>
+      </div>
+      <p style="margin-top:16px;font-size:13px;color:#666;">Analysis identified 3 clear cheaters (USR_021, USR_022, USR_023) with 0-15% edit rates and 100% too-fast completion. 5 suspicious users (USR_016-020) showed mixed patterns requiring monitoring. 15 users demonstrated healthy behavior with &gt;50% edit rates and normal speed ratios.</p>
+    </div>
+  </div>
+
+  <!-- DELIVERABLES CONTENT -->
+  <div id="tab-deliverables" class="tab-content">
+    <div class="card">
+      <h2>Complete Deliverables Package</h2>
+      <div style="margin-top:20px;">
+        <h3 style="color:#e74c3c;">Question 1: Image Model Evaluation</h3>
+        <div class="grid-2" style="margin-top:12px;">
+          <div style="background:#f8f9fa;padding:12px;border-radius:8px;border-left:3px solid #e74c3c;">
+            <strong>Main Document</strong><br>
+            <span style="font-size:13px;color:#666;">Full evaluation design, methodology, results, scaling plan, and UI mockup thinking.</span>
+          </div>
+          <div style="background:#f8f9fa;padding:12px;border-radius:8px;border-left:3px solid #e74c3c;">
+            <strong>One-Page Report</strong><br>
+            <span style="font-size:13px;color:#666;">Summary: Indian e-commerce product photography eval. Gemini 3.1 Flash Preview wins (4.24/5). 10 participants, 3 models, 5 criteria. Key takeaway: Color fidelity is the differentiator for Indian ethnic wear.</span>
+          </div>
+          <div style="background:#f8f9fa;padding:12px;border-radius:8px;border-left:3px solid #e74c3c;">
+            <strong>Supporting Material</strong><br>
+            <span style="font-size:13px;color:#666;">Prompts, model info, participant data with consent, 500 individual ratings, screenshots of generation process documented.</span>
+          </div>
+          <div style="background:#f8f9fa;padding:12px;border-radius:8px;border-left:3px solid #e74c3c;">
+            <strong>UI/Dashboard Design</strong><br>
+            <span style="font-size:13px;color:#666;">Interactive leaderboard with criteria breakdown, participant feedback panel, export functionality, and comparison view.</span>
+          </div>
+        </div>
+
+        <h3 style="color:#e74c3c;margin-top:24px;">Question 2: Transcriber Quality Detection</h3>
+        <div class="grid-2" style="margin-top:12px;">
+          <div style="background:#f8f9fa;padding:12px;border-radius:8px;border-left:3px solid #e74c3c;">
+            <strong>Part I: Warning Signs</strong><br>
+            <span style="font-size:13px;color:#666;">3 patterns identified: Low Edit Rate, Too-Fast Completion, Impossibly High CPS. Each with measurement method, thresholds, and false alarm analysis.</span>
+          </div>
+          <div style="background:#f8f9fa;padding:12px;border-radius:8px;border-left:3px solid #e74c3c;">
+            <strong>Part II: Auto-Blocking System</strong><br>
+            <span style="font-size:13px;color:#666;">3-tier system: Soft Warning → Hard Warning + Temp Block → Permanent Block. Safety net with human appeal process. Ready for engineering team implementation.</span>
+          </div>
+        </div>
+
+        <h3 style="color:#e74c3c;margin-top:24px;">Final Reflection</h3>
+        <div style="background:#f8f9fa;padding:16px;border-radius:8px;">
+          <ol style="color:#444;line-height:1.8;font-size:14px;padding-left:20px;">
+            <li><strong>Why this eval?</strong> E-commerce product photography is where AI image models have immediate commercial impact in India. A bad image = lost sale. This eval directly tests ROI-relevant quality.</li>
+            <li><strong>Why useful for India?</strong> Indian ethnic wear (sarees, kurtas, sherwanis) has unique visual characteristics — zari work, draping styles, color symbolism — that Western-centric benchmarks miss entirely.</li>
+            <li><strong>Why would an AI lab care?</strong> Josh Talks AI builds gold-standard datasets. If we can't evaluate image quality for Indian use cases, we can't build better models for India. This eval creates the feedback loop.</li>
+            <li><strong>What did I learn?</strong> Color fidelity is the #1 differentiator (4.5 vs 4.0 vs 3.5). Indian consumers are extremely color-sensitive for ethnic wear. Also, 10 participants is enough for directional signal but 50+ needed for statistical confidence.</li>
+            <li><strong>What would I improve?</strong> (a) Add 2 more models (Ideogram 3.0, FLUX 1.1) for broader comparison, (b) Test 10+ product categories not just sarees, (c) A/B test actual click-through rates on generated vs real product images, (d) For Q2, add audio similarity metrics (WER between whisper and user text) as a 4th warning sign.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
